@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#080808"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Mi Rutina"/>
+<title>Mi Rutina — Santiago</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#080808;font-family:'DM Sans',sans-serif;color:#ccc;overscroll-behavior:none}
+
+@keyframes pushup  {0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+@keyframes squat   {0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(.78) translateY(12px)}}
+@keyframes jump    {0%,100%{transform:translateY(0)}45%{transform:translateY(-20px)}58%{transform:translateY(-20px)}}
+@keyframes plank   {0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.8deg)}}
+@keyframes crunch  {0%,100%{transform:scaleY(1)}50%{transform:scaleY(.72) translateY(6px)}}
+@keyframes lunge   {0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@keyframes dip     {0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+@keyframes burpee  {0%{transform:scaleY(1) translateY(0)}30%{transform:scaleY(.55) translateY(14px)}65%{transform:scaleY(1.1) translateY(-16px)}100%{transform:scaleY(1) translateY(0)}}
+@keyframes mountain{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.07)}}
+@keyframes lateral {0%,100%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
+@keyframes calf    {0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes run     {0%,100%{transform:skewX(0)}50%{transform:skewX(-6deg)}}
+@keyframes fadeUp  {from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn   {from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes strikeIn{from{width:0}to{width:100%}}
+
+.fadeUp{animation:fadeUp .3s cubic-bezier(.16,1,.3,1) both}
+
+.app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:#080808}
+
+/* HEADER */
+.hdr{padding:24px 20px 0;text-align:center}
+.hdr-sub{font-size:9px;letter-spacing:6px;color:#222;margin-bottom:2px}
+.hdr-title{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:4px;color:#fff;line-height:1}
+.badges{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:5px;background:#111;border:1px solid #1e1e1e;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700}
+
+/* TABS */
+.tabs{display:flex;gap:6px;padding:14px 16px 0}
+.tab-btn{flex:1;padding:10px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:1px;transition:all .2s}
+.tab-btn.on{background:#fff;color:#080808}
+.tab-btn.off{background:#111;color:#444}
+
+/* DAY ROW */
+.days-row{display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto;scrollbar-width:none}
+.days-row::-webkit-scrollbar{display:none}
+.day-chip{flex:0 0 auto;padding:8px 12px;border-radius:8px;border:2px solid #1a1a1a;background:#0d0d0d;cursor:pointer;transition:all .2s;text-align:center;min-width:52px}
+.day-chip .dname{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;display:block}
+.day-chip .dcount{font-size:9px;display:block;margin-top:1px}
+
+/* SCROLL BODY */
+.scroll-body{flex:1;overflow-y:auto;padding:14px 16px 100px;scrollbar-width:none}
+.scroll-body::-webkit-scrollbar{display:none}
+.sec-label{font-size:9px;color:#2a2a2a;letter-spacing:4px;font-weight:700;margin-bottom:10px}
+
+/* ROUTINE ITEM */
+.ri{display:flex;align-items:center;gap:12px;background:#0d0d0d;border:1px solid #161616;border-radius:14px;padding:13px;margin-bottom:8px;transition:all .2s;cursor:pointer;position:relative}
+.ri.done{background:#0a150a;border-color:#16a34a33}
+.ri-check{width:24px;height:24px;border-radius:7px;border:2px solid #222;background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.ri.done .ri-check{background:#16a34a;border-color:#16a34a}
+.ri-emoji{font-size:20px;flex-shrink:0}
+.ri-body{flex:1;min-width:0}
+.ri-time{font-size:10px;color:#333;letter-spacing:1px;margin-bottom:1px}
+.ri-name{font-size:14px;font-weight:700;color:#ccc;transition:all .2s}
+.ri.done .ri-name{color:#16a34a;text-decoration:line-through;opacity:.7}
+.ri-cat-tag{font-size:9px;letter-spacing:2px;margin-top:2px}
+.ri-del{font-size:14px;color:#1e1e1e;flex-shrink:0;padding:6px;transition:color .2s}
+.ri-del:active{color:#ef4444}
+
+/* EXERCISE ITEM */
+.ex-item{background:#0d0d0d;border:1px solid #161616;border-radius:14px;margin-bottom:10px;overflow:hidden;transition:border-color .2s}
+.ex-top{display:flex;align-items:center;gap:12px;padding:13px;cursor:pointer}
+.ex-anim-box{width:68px;height:68px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .3s}
+.ex-item.done .ex-anim-box{opacity:.35;filter:grayscale(1)}
+.ex-info{flex:1;min-width:0}
+.ex-name{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;transition:all .2s;position:relative;display:inline-block}
+.ex-item.done .ex-name{color:#444;text-decoration:line-through}
+.ex-sets{font-size:11px;font-weight:700;border-radius:20px;padding:2px 10px;display:inline-block;margin-right:5px}
+.ex-muscles{font-size:11px;color:#3a3a3a;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-check-btn{width:28px;height:28px;border-radius:8px;border:2px solid #222;background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all .2s}
+.ex-check-btn.done{background:#16a34a;border-color:#16a34a}
+.ex-chevron{color:#2a2a2a;font-size:11px;flex-shrink:0;transition:transform .2s;margin-left:4px}
+.ex-chevron.open{transform:rotate(180deg)}
+.ex-detail{padding:0 13px 13px;animation:fadeUp .2s ease}
+.ex-tip-box{background:#131313;border-radius:10px;padding:13px}
+.ex-tip-box p{font-size:12px;color:#666;line-height:1.7}
+.ex-tip-box strong{color:#999;display:block;margin-bottom:4px;font-size:10px;letter-spacing:2px}
+.ex-del-btn{margin-top:10px;width:100%;padding:9px;border-radius:8px;border:1px solid #2a1010;background:#130808;color:#ef4444;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:1px;font-family:'DM Sans',sans-serif}
+
+/* ADD BTN */
+.add-btn{width:100%;padding:13px;border-radius:12px;border:2px dashed #1a1a1a;background:transparent;color:#2a2a2a;font-size:12px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;margin-top:2px}
+.add-btn:active{background:#0f0f0f;border-color:#333;color:#555}
+
+/* PROGRESS BAR */
+.prog-bar{height:3px;background:#111;border-radius:10px;margin:0 16px;overflow:hidden}
+.prog-fill{height:100%;border-radius:10px;transition:width .4s ease}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px 20px;color:#222;font-size:13px;line-height:2}
+.empty-icon{font-size:34px;display:block;margin-bottom:8px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal{width:100%;max-width:430px;background:#0f0f0f;border-radius:20px 20px 0 0;border-top:1px solid #1e1e1e;padding:22px 20px 44px;animation:fadeUp .3s cubic-bezier(.16,1,.3,1);max-height:90vh;overflow-y:auto}
+.modal::-webkit-scrollbar{display:none}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#fff;margin-bottom:16px}
+.fl{font-size:10px;color:#444;letter-spacing:2px;margin-bottom:5px;margin-top:12px}
+.fi{width:100%;padding:11px 13px;background:#131313;border:1px solid #222;border-radius:10px;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;outline:none}
+.fi:focus{border-color:#444}
+.pick-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.pick-btn{padding:7px 10px;border-radius:8px;border:1px solid #1e1e1e;background:#131313;color:#444;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.pick-btn.sel{border-color:var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.anim-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.anim-opt{padding:8px 4px;border-radius:8px;border:1px solid #1e1e1e;background:#131313;color:#444;font-size:10px;text-align:center;cursor:pointer;transition:all .2s;font-weight:700}
+.anim-opt.sel{border-color:var(--ac);color:var(--ac)}
+.m-btns{display:flex;gap:8px;margin-top:18px}
+.m-cancel{flex:1;padding:13px;border-radius:10px;border:1px solid #1e1e1e;background:#131313;color:#444;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.m-save{flex:2;padding:13px;border-radius:10px;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(8,8,8,.97);backdrop-filter:blur(16px);border-top:1px solid #131313;display:flex;padding:8px 0 22px;z-index:100}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px;cursor:pointer;border:none;background:transparent;color:#2a2a2a;font-size:9px;letter-spacing:1px;font-family:'DM Sans',sans-serif;transition:color .2s}
+.nav-btn.on{color:#fff}
+.nav-icon{font-size:20px;line-height:1}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect}=React;
+
+/* ─── COLORS / CONSTANTS ─────────────────────── */
+const SK="#f5c5a3",SH="#1d3f7a",PA="#0f172a",HR="#2c1a0e",SHO="#111827";
+const CAT_C={estudio:"#3b82f6",salud:"#22c55e",rutina:"#f59e0b",personal:"#ec4899",trabajo:"#8b5cf6"};
+const CAT_L={estudio:"ESTUDIO",salud:"SALUD",rutina:"RUTINA",personal:"PERSONAL",trabajo:"TRABAJO"};
+const DAYS=["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
+const DAY_FULL=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const EX_DAY_C={LUN:"#ef4444",MAR:"#f97316",MIÉ:"#22c55e",JUE:"#3b82f6",VIE:"#a855f7",SÁB:"#f59e0b",DOM:"#ec4899"};
+
+/* ─── SVG PERSON ANIMATIONS ──────────────────── */
+function Person({type,color}){
+  const c=color||"#fff";
+  const g=(name,dur="1.3s")=>({animation:`${name} ${dur} ease-in-out infinite`,transformOrigin:"center 55%"});
+
+  if(type==="pushup") return(
+    <svg width="90" height="60" viewBox="0 0 90 60">
+      <g style={g("pushup","1.4s")}>
+        <ellipse cx="76" cy="15" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="76" cy="9"  rx="9" ry="5"  fill={HR}/>
+        <circle cx="73" cy="15" r="1.5" fill="#333"/>
+        <circle cx="79" cy="15" r="1.5" fill="#333"/>
+        <rect x="18" y="22" width="56" height="13" rx="6" fill={SH}/>
+        <rect x="5"  y="26" width="16" height="11" rx="4" fill={PA}/>
+        <line x1="24" y1="33" x2="14" y2="47" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="66" y1="33" x2="76" y2="47" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <ellipse cx="12" cy="49" rx="7" ry="4" fill={SHO}/>
+        <ellipse cx="78" cy="49" rx="7" ry="4" fill={SHO}/>
+        <line x1="6"  y1="35" x2="2"  y2="47" stroke={PA} strokeWidth="6" strokeLinecap="round"/>
+        <ellipse cx="2" cy="49" rx="5" ry="3" fill={SHO}/>
+      </g>
+    </svg>);
+
+  if(type==="squat") return(
+    <svg width="72" height="88" viewBox="0 0 72 88">
+      <g style={g("squat","1.3s")}>
+        <ellipse cx="36" cy="10" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="36" cy="5"  rx="9" ry="5"  fill={HR}/>
+        <circle cx="33" cy="10" r="1.5" fill="#333"/>
+        <circle cx="39" cy="10" r="1.5" fill="#333"/>
+        <rect x="24" y="20" width="24" height="20" rx="6" fill={SH}/>
+        <rect x="24" y="38" width="24" height="18" rx="4" fill={PA}/>
+        <line x1="24" y1="26" x2="10" y2="33" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="48" y1="26" x2="62" y2="33" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="30" y1="56" x2="14" y2="70" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="42" y1="56" x2="58" y2="70" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="14" y1="70" x2="12" y2="82" stroke={PA} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="58" y1="70" x2="60" y2="82" stroke={PA} strokeWidth="7" strokeLinecap="round"/>
+        <ellipse cx="11" cy="84" rx="8" ry="4" fill={SHO}/>
+        <ellipse cx="61" cy="84" rx="8" ry="4" fill={SHO}/>
+      </g>
+    </svg>);
+
+  if(type==="jump") return(
+    <svg width="72" height="92" viewBox="0 0 72 92">
+      <g style={g("jump","0.88s")}>
+        <ellipse cx="36" cy="10" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="36" cy="5"  rx="9" ry="5"  fill={HR}/>
+        <circle cx="33" cy="10" r="1.5" fill="#333"/>
+        <circle cx="39" cy="10" r="1.5" fill="#333"/>
+        <rect x="24" y="20" width="24" height="20" rx="6" fill={SH}/>
+        <rect x="24" y="38" width="24" height="18" rx="4" fill={PA}/>
+        <line x1="24" y1="26" x2="8"  y2="14" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="48" y1="26" x2="64" y2="14" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="30" y1="56" x2="22" y2="74" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="42" y1="56" x2="50" y2="74" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <ellipse cx="20" cy="76" rx="8" ry="4" fill={SHO}/>
+        <ellipse cx="52" cy="76" rx="8" ry="4" fill={SHO}/>
+      </g>
+    </svg>);
+
+  if(type==="plank") return(
+    <svg width="100" height="58" viewBox="0 0 100 58">
+      <g style={g("plank","2.2s")}>
+        <ellipse cx="86" cy="15" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="86" cy="9"  rx="9" ry="5"  fill={HR}/>
+        <circle cx="83" cy="15" r="1.5" fill="#333"/>
+        <circle cx="89" cy="15" r="1.5" fill="#333"/>
+        <rect x="24" y="22" width="60" height="13" rx="6" fill={SH}/>
+        <rect x="10" y="26" width="18" height="11" rx="4" fill={PA}/>
+        <line x1="30" y1="33" x2="18" y2="46" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <ellipse cx="16" cy="48" rx="7" ry="4" fill={SHO}/>
+        <line x1="82" y1="33" x2="92" y2="46" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <ellipse cx="93" cy="48" rx="7" ry="4" fill={SHO}/>
+        <line x1="12" y1="35" x2="6"  y2="48" stroke={PA} strokeWidth="6" strokeLinecap="round"/>
+        <ellipse cx="5" cy="50" rx="5" ry="3" fill={SHO}/>
+      </g>
+    </svg>);
+
+  if(type==="crunch") return(
+    <svg width="90" height="68" viewBox="0 0 90 68">
+      <g style={g("crunch","1.5s")}>
+        <ellipse cx="14" cy="24" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="14" cy="18" rx="9" ry="5"  fill={HR}/>
+        <circle cx="11" cy="24" r="1.5" fill="#333"/>
+        <circle cx="17" cy="24" r="1.5" fill="#333"/>
+        <rect x="20" y="27" width="36" height="13" rx="6" fill={SH}/>
+        <line x1="20" y1="31" x2="8"  y2="20" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="54" y1="31" x2="68" y2="24" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="54" y1="34" x2="74" y2="42" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="56" y1="38" x2="78" y2="30" stroke={PA} strokeWidth="7" strokeLinecap="round"/>
+        <ellipse cx="80" cy="38" rx="8" ry="5" fill={SHO}/>
+      </g>
+    </svg>);
+
+  if(type==="lunge") return(
+    <svg width="84" height="90" viewBox="0 0 84 90">
+      <g style={g("lunge","1.4s")}>
+        <ellipse cx="38" cy="10" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="38" cy="5"  rx="9" ry="5"  fill={HR}/>
+        <circle cx="35" cy="10" r="1.5" fill="#333"/>
+        <circle cx="41" cy="10" r="1.5" fill="#333"/>
+        <rect x="26" y="20" width="24" height="20" rx="6" fill={SH}/>
+        <rect x="26" y="38" width="24" height="18" rx="4" fill={PA}/>
+        <line x1="26" y1="26" x2="12" y2="18" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="50" y1="26" x2="64" y2="18" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="32" y1="56" x2="16" y2="72" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="16" y1="72" x2="12" y2="84" stroke={PA} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="44" y1="56" x2="62" y2="68" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="62" y1="68" x2="72" y2="82" stroke={PA} strokeWidth="7" strokeLinecap="round"/>
+        <ellipse cx="10" cy="86" rx="9" ry="4" fill={SHO}/>
+        <ellipse cx="74" cy="84" rx="9" ry="4" fill={SHO}/>
+      </g>
+    </svg>);
+
+  if(type==="dip") return(
+    <svg width="92" height="88" viewBox="0 0 92 88">
+      <rect x="1"  y="38" width="20" height="6" rx="3" fill="#1a2040" opacity=".7"/>
+      <rect x="71" y="38" width="20" height="6" rx="3" fill="#1a2040" opacity=".7"/>
+      <g style={g("dip","1.3s")}>
+        <ellipse cx="46" cy="10" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="46" cy="5"  rx="9" ry="5"  fill={HR}/>
+        <circle cx="43" cy="10" r="1.5" fill="#333"/>
+        <circle cx="49" cy="10" r="1.5" fill="#333"/>
+        <rect x="34" y="20" width="24" height="20" rx="6" fill={SH}/>
+        <rect x="34" y="38" width="24" height="18" rx="4" fill={PA}/>
+        <line x1="34" y1="28" x2="14" y2="40" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="58" y1="28" x2="78" y2="40" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="40" y1="56" x2="34" y2="76" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="52" y1="56" x2="58" y2="76" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <ellipse cx="32" cy="78" rx="8" ry="4" fill={SHO}/>
+        <ellipse cx="60" cy="78" rx="8" ry="4" fill={SHO}/>
+      </g>
+    </svg>);
+
+  if(type==="burpee") return(
+    <svg width="72" height="92" viewBox="0 0 72 92">
+      <g style={g("burpee","1.7s")}>
+        <ellipse cx="36" cy="10" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="36" cy="5"  rx="9" ry="5"  fill={HR}/>
+        <circle cx="33" cy="10" r="1.5" fill="#333"/>
+        <circle cx="39" cy="10" r="1.5" fill="#333"/>
+        <rect x="24" y="20" width="24" height="20" rx="6" fill={SH}/>
+        <rect x="24" y="38" width="24" height="18" rx="4" fill={PA}/>
+        <line x1="24" y1="26" x2="8"  y2="18" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="48" y1="26" x2="64" y2="18" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="30" y1="56" x2="20" y2="76" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="42" y1="56" x2="52" y2="76" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <ellipse cx="18" cy="78" rx="8" ry="4" fill={SHO}/>
+        <ellipse cx="54" cy="78" rx="8" ry="4" fill={SHO}/>
+      </g>
+    </svg>);
+
+  if(type==="mountain") return(
+    <svg width="102" height="66" viewBox="0 0 102 66">
+      <g style={g("mountain","0.72s")}>
+        <ellipse cx="88" cy="15" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="88" cy="9"  rx="9" ry="5"  fill={HR}/>
+        <circle cx="85" cy="15" r="1.5" fill="#333"/>
+        <circle cx="91" cy="15" r="1.5" fill="#333"/>
+        <rect x="26" y="22" width="60" height="13" rx="6" fill={SH}/>
+        <line x1="32" y1="33" x2="18" y2="48" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <ellipse cx="16" cy="50" rx="7" ry="4" fill={SHO}/>
+        <line x1="84" y1="33" x2="96" y2="48" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <ellipse cx="97" cy="50" rx="7" ry="4" fill={SHO}/>
+        <line x1="50" y1="33" x2="36" y2="48" stroke={PA} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="60" y1="33" x2="76" y2="48" stroke={PA} strokeWidth="7" strokeLinecap="round"/>
+        <ellipse cx="76" cy="50" rx="7" ry="4" fill={SHO}/>
+      </g>
+    </svg>);
+
+  if(type==="lateral") return(
+    <svg width="84" height="88" viewBox="0 0 84 88">
+      <g style={g("lateral","0.78s")}>
+        <ellipse cx="42" cy="10" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="42" cy="5"  rx="9" ry="5"  fill={HR}/>
+        <circle cx="39" cy="10" r="1.5" fill="#333"/>
+        <circle cx="45" cy="10" r="1.5" fill="#333"/>
+        <rect x="30" y="20" width="24" height="20" rx="6" fill={SH}/>
+        <rect x="30" y="38" width="24" height="18" rx="4" fill={PA}/>
+        <line x1="30" y1="26" x2="14" y2="20" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="54" y1="26" x2="70" y2="20" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="36" y1="56" x2="18" y2="72" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="48" y1="56" x2="66" y2="72" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <ellipse cx="16" cy="74" rx="9" ry="4" fill={SHO}/>
+        <ellipse cx="68" cy="74" rx="9" ry="4" fill={SHO}/>
+      </g>
+    </svg>);
+
+  if(type==="calf") return(
+    <svg width="68" height="90" viewBox="0 0 68 90">
+      <g style={g("calf","0.9s")}>
+        <ellipse cx="34" cy="10" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="34" cy="5"  rx="9" ry="5"  fill={HR}/>
+        <circle cx="31" cy="10" r="1.5" fill="#333"/>
+        <circle cx="37" cy="10" r="1.5" fill="#333"/>
+        <rect x="22" y="20" width="24" height="20" rx="6" fill={SH}/>
+        <rect x="22" y="38" width="24" height="18" rx="4" fill={PA}/>
+        <line x1="22" y1="26" x2="10" y2="36" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="46" y1="26" x2="58" y2="36" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="28" y1="56" x2="24" y2="76" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="40" y1="56" x2="44" y2="76" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <ellipse cx="22" cy="78" rx="7" ry="3" fill={SHO}/>
+        <ellipse cx="46" cy="78" rx="7" ry="3" fill={SHO}/>
+      </g>
+    </svg>);
+
+  if(type==="run") return(
+    <svg width="72" height="88" viewBox="0 0 72 88">
+      <g style={g("run","0.68s")}>
+        <ellipse cx="36" cy="10" rx="9" ry="10" fill={SK}/>
+        <ellipse cx="36" cy="5"  rx="9" ry="5"  fill={HR}/>
+        <circle cx="33" cy="10" r="1.5" fill="#333"/>
+        <circle cx="39" cy="10" r="1.5" fill="#333"/>
+        <rect x="25" y="20" width="22" height="20" rx="6" fill={SH}/>
+        <rect x="25" y="38" width="22" height="18" rx="4" fill={PA}/>
+        <line x1="25" y1="26" x2="8"  y2="34" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="47" y1="26" x2="64" y2="18" stroke={SK} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="30" y1="56" x2="12" y2="68" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="12" y1="68" x2="6"  y2="80" stroke={PA} strokeWidth="7" strokeLinecap="round"/>
+        <line x1="42" y1="56" x2="58" y2="64" stroke={PA} strokeWidth="8" strokeLinecap="round"/>
+        <line x1="58" y1="64" x2="66" y2="76" stroke={PA} strokeWidth="7" strokeLinecap="round"/>
+        <ellipse cx="5"  cy="82" rx="8" ry="4" fill={SHO}/>
+        <ellipse cx="67" cy="78" rx="8" ry="4" fill={SHO}/>
+      </g>
+    </svg>);
+
+  // default: squat
+  return <svg width="72" height="88" viewBox="0 0 72 88"><ellipse cx="36" cy="44" rx="20" ry="20" fill={color} opacity=".3"/></svg>;
+}
+
+/* ─── ANIM OPTIONS ───────────────────────────── */
+const ANIMS=[
+  {id:"pushup",label:"Flexión"},  {id:"squat",label:"Sentadilla"},
+  {id:"jump",label:"Salto"},      {id:"plank",label:"Plancha"},
+  {id:"crunch",label:"Crunch"},   {id:"lunge",label:"Zancada"},
+  {id:"dip",label:"Fondos"},      {id:"burpee",label:"Burpee"},
+  {id:"mountain",label:"Mountain"},{id:"lateral",label:"Lateral"},
+  {id:"calf",label:"Pantorrilla"}, {id:"run",label:"Correr"},
+];
+
+/* ─── DEFAULT DATA ───────────────────────────── */
+const DEF_ROUTINE=[
+  {id:1,  days:["LUN","MAR","MIÉ","JUE","VIE"],       time:"06:00",emoji:"⏰",title:"Levantarme a las 6am",      cat:"rutina"},
+  {id:2,  days:["LUN","MAR","MIÉ","JUE","VIE"],       time:"06:15",emoji:"💪",title:"Entrenamiento en casa",     cat:"salud"},
+  {id:3,  days:["LUN","MIÉ"],                          time:"11:00",emoji:"📖",title:"Repaso antes de clase",     cat:"estudio"},
+  {id:4,  days:["LUN","MIÉ"],                          time:"12:00",emoji:"📐",title:"Cálculo Diferencial",       cat:"estudio"},
+  {id:5,  days:["LUN","MIÉ"],                          time:"14:00",emoji:"🛠️",title:"Construcción Software II",  cat:"estudio"},
+  {id:6,  days:["LUN","MIÉ"],                          time:"16:00",emoji:"📊",title:"Ingeniería de Software",    cat:"estudio"},
+  {id:7,  days:["LUN","MIÉ"],                          time:"18:00",emoji:"📝",title:"Repaso y consolidación",    cat:"estudio"},
+  {id:8,  days:["MAR","JUE"],                          time:"09:00",emoji:"💻",title:"Práctica de código",        cat:"estudio"},
+  {id:9,  days:["MAR","JUE"],                          time:"14:00",emoji:"🗂️",title:"Estructura de Datos",       cat:"estudio"},
+  {id:10, days:["MAR","JUE"],                          time:"16:30",emoji:"📚",title:"Bloque de tareas",          cat:"estudio"},
+  {id:11, days:["VIE"],                                time:"10:00",emoji:"🧹",title:"Aseo y organización",       cat:"personal"},
+  {id:12, days:["VIE"],                                time:"14:00",emoji:"❤️",title:"Tiempo con mi novia",       cat:"personal"},
+  {id:13, days:["SÁB"],                                time:"15:00",emoji:"🍺",title:"Trabajo en el bar",         cat:"trabajo"},
+  {id:14, days:["DOM"],                                time:"14:00",emoji:"🍺",title:"Trabajo en el bar",         cat:"trabajo"},
+  {id:15, days:["DOM"],                                time:"23:00",emoji:"🎒",title:"Preparar mochila lunes",    cat:"rutina"},
+  {id:16, days:["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"],time:"21:00",emoji:"🎯",title:"Planear 3 tareas mañana",cat:"rutina"},
+  {id:17, days:["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"],time:"22:00",emoji:"🚭",title:"Sin vapear hoy",cat:"salud"},
+  {id:18, days:["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"],time:"22:30",emoji:"🌙",title:"Rutina nocturna",cat:"rutina"},
+];
+
+const DEF_EX=[
+  // LUN - Fuerza Superior
+  {id:101,name:"Flexiones estándar",   days:["LUN"],sets:"4×15",anim:"pushup",  muscles:"Pecho · Tríceps",     tip:"Baja 3 seg, sube rápido. Codos a 45°, no arquees la espalda."},
+  {id:102,name:"Flexiones diamante",   days:["LUN"],sets:"4×10",anim:"pushup",  muscles:"Tríceps · Pecho",     tip:"Manos en V bajo el pecho. Enfoca el tríceps al empujar."},
+  {id:103,name:"Pike push-ups",        days:["LUN"],sets:"3×12",anim:"dip",     muscles:"Hombros · Tríceps",   tip:"Cuerpo en V invertida, baja la cabeza hacia el suelo."},
+  {id:104,name:"Fondos en silla",      days:["LUN"],sets:"3×15",anim:"dip",     muscles:"Tríceps · Hombros",   tip:"Espalda pegada al borde. Baja hasta 90°."},
+  {id:105,name:"Superman",             days:["LUN"],sets:"3×15",anim:"plank",   muscles:"Lumbar · Glúteos",    tip:"Levanta brazos y piernas simultáneamente. Sostén 2 seg."},
+  // MAR - Explosividad
+  {id:201,name:"Jump Squats",          days:["MAR"],sets:"4×12",anim:"jump",    muscles:"Cuádriceps · Glúteos",tip:"Baja lento, sube EXPLOTANDO. Máxima altura posible."},
+  {id:202,name:"Zancadas caminando",   days:["MAR"],sets:"4×10",anim:"lunge",   muscles:"Cuádriceps · Glúteos",tip:"Paso largo, rodilla no pasa la punta del pie."},
+  {id:203,name:"Sentadilla búlgara",   days:["MAR"],sets:"3×10",anim:"squat",   muscles:"Glúteos · Cuádriceps",tip:"Pie trasero en silla. Baja controlado."},
+  {id:204,name:"Puente de glúteos",    days:["MAR"],sets:"3×20",anim:"crunch",  muscles:"Glúteos · Isquios",   tip:"Sube la cadera y aprieta glúteos. Sostén 2 seg."},
+  {id:205,name:"Saltos verticales",    days:["MAR"],sets:"5×5", anim:"jump",    muscles:"Explosividad · Salto", tip:"Descansa 30 seg entre series. Toca lo más alto posible."},
+  // MIÉ - Core
+  {id:301,name:"Crunch bicicleta",     days:["MIÉ"],sets:"3×20",anim:"crunch",  muscles:"Oblicuos · Abdomen",  tip:"Codo al lado contrario. No jales el cuello."},
+  {id:302,name:"Leg raises",           days:["MIÉ"],sets:"3×15",anim:"crunch",  muscles:"Abdomen bajo",        tip:"Piernas estiradas, baja sin tocar el suelo."},
+  {id:303,name:"Plancha lateral",      days:["MIÉ"],sets:"3×30s",anim:"plank",  muscles:"Oblicuos · Core",     tip:"Cuerpo recto, no hundir la cadera."},
+  {id:304,name:"Mountain climbers",    days:["MIÉ"],sets:"3×30s",anim:"mountain",muscles:"Core · Cardio",       tip:"Ritmo rápido. Core apretado todo el tiempo."},
+  {id:305,name:"Lateral shuffles",     days:["MIÉ"],sets:"4×20s",anim:"lateral",muscles:"Agilidad · Piernas",  tip:"Posición baja de defensa. Pasos rápidos laterales."},
+  // JUE - Piernas
+  {id:401,name:"Sentadilla profunda",  days:["JUE"],sets:"4×20",anim:"squat",   muscles:"Cuádriceps · Glúteos",tip:"Muslos paralelos al suelo. Talones siempre en tierra."},
+  {id:402,name:"Pistol squat",         days:["JUE"],sets:"3×8", anim:"squat",   muscles:"Una pierna completo", tip:"Usa pared de apoyo al principio. Progresa solo."},
+  {id:403,name:"Step-up en silla",     days:["JUE"],sets:"3×12",anim:"lunge",   muscles:"Glúteos · Cuádriceps",tip:"Sube con pie completo. Glúteo activo al empujar."},
+  {id:404,name:"Calf raises",          days:["JUE"],sets:"3×25",anim:"calf",    muscles:"Gemelos · Pantorrilla",tip:"Lento al bajar (4 seg). Trabaja en escalón."},
+  {id:405,name:"Burpees",              days:["JUE"],sets:"3×10",anim:"burpee",  muscles:"Cuerpo completo",     tip:"Máxima intensidad. Sin pausa entre reps."},
+  {id:406,name:"Sprint en sitio",      days:["JUE"],sets:"3×30s",anim:"run",    muscles:"Cardio · Velocidad",  tip:"Rodillas altas. Brazos como pistones."},
+  // VIE - Full Body
+  {id:501,name:"Circuito: Flexiones",  days:["VIE"],sets:"4×12",anim:"pushup",  muscles:"Pecho · Tríceps",     tip:"Sin descanso entre ejercicios del circuito."},
+  {id:502,name:"Circuito: Jump squats",days:["VIE"],sets:"4×10",anim:"jump",    muscles:"Piernas · Explosividad",tip:"Máxima explosión en cada salto."},
+  {id:503,name:"Circuito: Mountain",   days:["VIE"],sets:"4×20",anim:"mountain",muscles:"Core · Cardio",       tip:"Ritmo rápido. No subas la cadera."},
+  {id:504,name:"Tiro sin balón",       days:["VIE"],sets:"3×20",anim:"jump",    muscles:"Mecánica de tiro",    tip:"Flexión de rodillas → extensión → muñeca."},
+  {id:505,name:"Cuerda imaginaria",    days:["VIE"],sets:"3×1min",anim:"run",   muscles:"Cardio · Coordinación",tip:"Pies juntos, ritmo constante para resistencia."},
+];
+
+/* ─── HELPERS ────────────────────────────────── */
+function todayKey(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function todayDayIdx(){ return (new Date().getDay()+6)%7; }
+function load(key,def){ try{const s=localStorage.getItem(key);return s?JSON.parse(s):def;}catch{return def;} }
+function save(key,val){ try{localStorage.setItem(key,JSON.stringify(val));}catch{} }
+
+function streak(routineComps, routineItems, exComps, exItems){
+  let s=0;
+  for(let i=0;i<90;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const dn=DAYS[(d.getDay()+6)%7];
+    const ri=routineItems.filter(x=>x.days.includes(dn));
+    const rc=routineComps[k]||{};
+    const ei=exItems.filter(x=>x.days.includes(dn));
+    const ec=exComps[k]||{};
+    const rOk=ri.length===0||ri.every(x=>rc[x.id]);
+    const eOk=ei.length===0||ei.every(x=>ec[x.id]);
+    if(rOk&&eOk) s++;
+    else break;
+  }
+  return s;
+}
+
+/* ─── APP ────────────────────────────────────── */
+function App(){
+  const [tab,setTab]=useState("rutina");
+  const [routineItems,setRoutineItems]=useState(()=>load("santi-routine-v4",DEF_ROUTINE));
+  const [exItems,setExItems]=useState(()=>load("santi-ex-v4",DEF_EX));
+  const [routineComps,setRoutineComps]=useState(()=>load("santi-rcomp-v4",{}));
+  const [exComps,setExComps]=useState(()=>load("santi-ecomp-v4",{}));
+  const [dayIdx,setDayIdx]=useState(todayDayIdx);
+  const [exOpen,setExOpen]=useState(null);
+  const [modal,setModal]=useState(null); // "routine" | "exercise"
+
+  useEffect(()=>save("santi-routine-v4",routineItems),[routineItems]);
+  useEffect(()=>save("santi-ex-v4",exItems),[exItems]);
+  useEffect(()=>save("santi-rcomp-v4",routineComps),[routineComps]);
+  useEffect(()=>save("santi-ecomp-v4",exComps),[exComps]);
+
+  const tk=todayKey();
+  const todayName=DAYS[todayDayIdx()];
+  const selectedDay=DAYS[dayIdx];
+  const isToday=selectedDay===todayName;
+
+  // Routine for selected day
+  const dayRoutine=routineItems.filter(x=>x.days.includes(selectedDay)).sort((a,b)=>a.time.localeCompare(b.time));
+  const dayRComp=routineComps[tk]||{};
+  const rDone=dayRoutine.filter(x=>dayRComp[x.id]).length;
+
+  // Exercises for selected day
+  const dayEx=exItems.filter(x=>x.days.includes(selectedDay));
+  const dayEComp=exComps[tk]||{};
+  const eDone=dayEx.filter(x=>dayEComp[x.id]).length;
+
+  const str=streak(routineComps,routineItems,exComps,exItems);
+  const dayColor=EX_DAY_C[selectedDay]||"#fff";
+
+  function toggleRoutine(id){
+    if(!isToday)return;
+    setRoutineComps(p=>({...p,[tk]:{...(p[tk]||{}),[id]:!(p[tk]||{})[id]}}));
+  }
+  function toggleEx(id){
+    if(!isToday)return;
+    setExComps(p=>({...p,[tk]:{...(p[tk]||{}),[id]:!(p[tk]||{})[id]}}));
+  }
+  function delRoutine(id){ setRoutineItems(p=>p.filter(x=>x.id!==id)); }
+  function delEx(id){ setExItems(p=>p.filter(x=>x.id!==id)); setExOpen(null); }
+
+  const totalDay=dayRoutine.length+dayEx.length;
+  const totalDone=rDone+eDone;
+  const progPct=totalDay>0?Math.round(totalDone/totalDay*100):0;
+
+  return(
+    <div className="app">
+      {/* HEADER */}
+      <div className="hdr">
+        <div className="hdr-sub">RUTINA DE VIDA</div>
+        <div className="hdr-title" style={{color:"#fff"}}>SANTIAGO</div>
+        <div className="badges">
+          <span className="badge" style={{color:str>0?"#f59e0b":"#333",borderColor:str>0?"#f59e0b44":"#1e1e1e"}}>
+            🔥 {str} {str===1?"día":"días"} racha
+          </span>
+          {isToday&&<span className="badge" style={{color:dayColor,borderColor:dayColor+"44"}}>
+            {totalDone}/{totalDay} hoy
+          </span>}
+        </div>
+      </div>
+
+      {/* TABS */}
+      <div className="tabs">
+        <button className={`tab-btn ${tab==="rutina"?"on":"off"}`} onClick={()=>setTab("rutina")}>📋 MI RUTINA</button>
+        <button className={`tab-btn ${tab==="ejercicios"?"on":"off"}`} onClick={()=>setTab("ejercicios")}>💪 EJERCICIOS</button>
+      </div>
+
+      {/* DAY SELECTOR */}
+      <div className="days-row">
+        {DAYS.map((d,i)=>{
+          const ri=routineItems.filter(x=>x.days.includes(d));
+          const ei=exItems.filter(x=>x.days.includes(d));
+          const total=ri.length+ei.length;
+          const rc=routineComps[tk]||{},ec=exComps[tk]||{};
+          const done=ri.filter(x=>rc[x.id]).length+ei.filter(x=>ec[x.id]).length;
+          const active=dayIdx===i;
+          const isT=d===todayName;
+          return(
+            <div key={d} className="day-chip" onClick={()=>setDayIdx(i)}
+              style={{borderColor:active?dayColor:isT?"#333":"#1a1a1a",background:active?dayColor:"#0d0d0d"}}>
+              <span className="dname" style={{color:active?"#080808":isT?"#aaa":"#444"}}>{d}</span>
+              <span className="dcount" style={{color:active?"#080808":"#333"}}>{total>0?`${done}/${total}`:"—"}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* PROGRESS */}
+      {totalDay>0&&(
+        <div style={{padding:"10px 16px 0"}}>
+          <div className="prog-bar">
+            <div className="prog-fill" style={{width:`${progPct}%`,background:dayColor}}/>
+          </div>
+        </div>
+      )}
+
+      {/* SCROLL BODY */}
+      <div className="scroll-body">
+
+        {/* ── RUTINA TAB ── */}
+        {tab==="rutina"&&(<>
+          <div className="sec-label">{DAY_FULL[dayIdx].toUpperCase()} · {dayRoutine.length} ACTIVIDADES</div>
+          {dayRoutine.length===0?(
+            <div className="empty"><span className="empty-icon">📭</span>Sin actividades.<br/><span style={{color:"#333"}}>Toca ＋ para agregar.</span></div>
+          ):dayRoutine.map(item=>{
+            const done=isToday&&!!dayRComp[item.id];
+            const cc=CAT_C[item.cat]||"#fff";
+            return(
+              <div key={item.id} className={`ri fadeUp${done?" done":""}`} onClick={()=>toggleRoutine(item.id)}>
+                <div className="ri-check">{done&&<span style={{fontSize:13,color:"#fff",fontWeight:900}}>✓</span>}</div>
+                <span className="ri-emoji">{item.emoji}</span>
+                <div className="ri-body">
+                  <div className="ri-time">{item.time}</div>
+                  <div className="ri-name">{item.title}</div>
+                  <div className="ri-cat-tag" style={{color:cc}}>{CAT_L[item.cat]||item.cat}</div>
+                </div>
+                <span className="ri-del" onClick={e=>{e.stopPropagation();delRoutine(item.id)}}>✕</span>
+              </div>
+            );
+          })}
+          {!isToday&&dayRoutine.length>0&&<div style={{textAlign:"center",fontSize:11,color:"#222",marginBottom:12}}>Solo puedes marcar el día de hoy</div>}
+          <button className="add-btn" onClick={()=>setModal("routine")}>＋ AGREGAR ACTIVIDAD</button>
+        </>)}
+
+        {/* ── EJERCICIOS TAB ── */}
+        {tab==="ejercicios"&&(<>
+          <div className="sec-label">{DAY_FULL[dayIdx].toUpperCase()} · {dayEx.length} EJERCICIOS · {eDone} COMPLETADOS</div>
+          {dayEx.length===0?(
+            <div className="empty"><span className="empty-icon">🏋️</span>Sin ejercicios este día.<br/><span style={{color:"#333"}}>Toca ＋ para agregar.</span></div>
+          ):dayEx.map(ex=>{
+            const open=exOpen===ex.id;
+            const done=isToday&&!!dayEComp[ex.id];
+            const ac=dayColor;
+            return(
+              <div key={ex.id} className={`ex-item fadeUp${done?" done":""}`} style={{borderColor:open?`${ac}55`:done?"#16a34a22":"#161616"}}>
+                <div className="ex-top" onClick={()=>setExOpen(open?null:ex.id)}>
+                  <div className="ex-anim-box" style={{background:`${ac}14`}}>
+                    <Person type={ex.anim} color={done?"#444":ac}/>
+                  </div>
+                  <div className="ex-info">
+                    <div className="ex-name">{ex.name}</div>
+                    <span className="ex-sets" style={{color:done?"#444":ac,background:done?"#1a1a1a":`${ac}18`}}>{ex.sets}</span>
+                    <div className="ex-muscles">{ex.muscles}</div>
+                  </div>
+                  {/* complete checkbox */}
+                  <div className={`ex-check-btn${done?" done":""}`}
+                    onClick={e=>{e.stopPropagation();toggleEx(ex.id)}}
+                    style={{borderColor:done?"#16a34a":isToday?"#333":"#1a1a1a",cursor:isToday?"pointer":"default"}}>
+                    {done&&<span style={{fontSize:13,color:"#fff",fontWeight:900}}>✓</span>}
+                  </div>
+                  <div className={`ex-chevron${open?" open":""}`} style={{color:open?ac:"#2a2a2a"}}>▼</div>
+                </div>
+                {open&&(
+                  <div className="ex-detail">
+                    <div className="ex-tip-box" style={{borderLeft:`3px solid ${ac}`}}>
+                      <strong>💡 TÉCNICA</strong>
+                      <p>{ex.tip}</p>
+                    </div>
+                    <button className="ex-del-btn" onClick={()=>delEx(ex.id)}>🗑️ ELIMINAR EJERCICIO</button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {!isToday&&dayEx.length>0&&<div style={{textAlign:"center",fontSize:11,color:"#222",marginBottom:12}}>Solo puedes marcar el día de hoy</div>}
+          <button className="add-btn" onClick={()=>setModal("exercise")}>＋ AGREGAR EJERCICIO</button>
+        </>)}
+      </div>
+
+      {/* BOTTOM NAV */}
+      <div className="bottom-nav">
+        <button className={`nav-btn${tab==="rutina"?" on":""}`} onClick={()=>setTab("rutina")}>
+          <span className="nav-icon">📋</span>RUTINA
+        </button>
+        <button className={`nav-btn${tab==="ejercicios"?" on":""}`} onClick={()=>setTab("ejercicios")}>
+          <span className="nav-icon">💪</span>EJERCICIOS
+        </button>
+      </div>
+
+      {/* MODALS */}
+      {modal==="routine"&&<RoutineModal onSave={item=>{setRoutineItems(p=>[...p,{...item,id:Date.now()}]);setModal(null);}} onClose={()=>setModal(null)}/>}
+      {modal==="exercise"&&<ExModal selectedDay={selectedDay} onSave={ex=>{setExItems(p=>[...p,{...ex,id:Date.now()}]);setModal(null);}} onClose={()=>setModal(null)}/>}
+    </div>
+  );
+}
+
+/* ─── ROUTINE MODAL ─────────────────────────── */
+function RoutineModal({onSave,onClose}){
+  const [f,setF]=useState({emoji:"📌",title:"",time:"08:00",days:[],cat:"rutina"});
+  const ac=CAT_C[f.cat]||"#fff";
+  const ok=f.title.trim()&&f.days.length>0;
+  const tDay=d=>{setF(p=>({...p,days:p.days.includes(d)?p.days.filter(x=>x!==d):[...p.days,d]}));};
+  return(
+    <div className="overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal" style={{"--ac":ac}}>
+        <div className="modal-title">NUEVA ACTIVIDAD</div>
+        <div className="fl">EMOJI + NOMBRE</div>
+        <div style={{display:"flex",gap:8}}>
+          <input className="fi" value={f.emoji} onChange={e=>setF(p=>({...p,emoji:e.target.value}))} style={{width:54,textAlign:"center",fontSize:20,flexShrink:0}}/>
+          <input className="fi" placeholder="Ej: Leer 30 minutos" value={f.title} onChange={e=>setF(p=>({...p,title:e.target.value}))}/>
+        </div>
+        <div className="fl">HORA</div>
+        <input className="fi" type="time" value={f.time} onChange={e=>setF(p=>({...p,time:e.target.value}))}/>
+        <div className="fl">DÍAS</div>
+        <div className="pick-row">{DAYS.map(d=><button key={d} className={`pick-btn${f.days.includes(d)?" sel":""}`} onClick={()=>tDay(d)}>{d}</button>)}</div>
+        <div className="fl">CATEGORÍA</div>
+        <div className="pick-row">{Object.entries(CAT_L).map(([k,v])=><div key={k} className={`pick-btn${f.cat===k?" sel":""}`} style={f.cat===k?{borderColor:CAT_C[k],color:CAT_C[k]}:{}} onClick={()=>setF(p=>({...p,cat:k}))}>{v}</div>)}</div>
+        <div className="m-btns">
+          <button className="m-cancel" onClick={onClose}>CANCELAR</button>
+          <button className="m-save" style={{background:ok?ac:"#1a1a1a",color:ok?"#080808":"#333",cursor:ok?"pointer":"not-allowed"}} onClick={()=>ok&&onSave(f)}>GUARDAR</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── EXERCISE MODAL ────────────────────────── */
+function ExModal({selectedDay,onSave,onClose}){
+  const [f,setF]=useState({name:"",sets:"3×12",anim:"squat",days:[selectedDay],muscles:"",tip:""});
+  const ac=EX_DAY_C[f.days[0]]||"#fff";
+  const ok=f.name.trim()&&f.days.length>0;
+  const tDay=d=>{setF(p=>({...p,days:p.days.includes(d)?p.days.filter(x=>x!==d):[...p.days,d]}));};
+  return(
+    <div className="overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal" style={{"--ac":ac}}>
+        <div className="modal-title">NUEVO EJERCICIO</div>
+        <div className="fl">NOMBRE</div>
+        <input className="fi" placeholder="Ej: Dominadas" value={f.name} onChange={e=>setF(p=>({...p,name:e.target.value}))}/>
+        <div className="fl">SERIES × REPS</div>
+        <input className="fi" placeholder="Ej: 4×12 o 3×30seg" value={f.sets} onChange={e=>setF(p=>({...p,sets:e.target.value}))}/>
+        <div className="fl">DÍAS</div>
+        <div className="pick-row">{DAYS.map(d=><button key={d} className={`pick-btn${f.days.includes(d)?" sel":""}`} style={f.days.includes(d)?{borderColor:EX_DAY_C[d],color:EX_DAY_C[d]}:{}} onClick={()=>tDay(d)}>{d}</button>)}</div>
+        <div className="fl">ANIMACIÓN</div>
+        <div className="anim-grid">{ANIMS.map(a=><div key={a.id} className={`anim-opt${f.anim===a.id?" sel":""}`} onClick={()=>setF(p=>({...p,anim:a.id}))}>{a.label}</div>)}</div>
+        <div className="fl">MÚSCULOS</div>
+        <input className="fi" placeholder="Ej: Pecho · Tríceps" value={f.muscles} onChange={e=>setF(p=>({...p,muscles:e.target.value}))}/>
+        <div className="fl">TIP DE TÉCNICA</div>
+        <input className="fi" placeholder="Consejo de forma..." value={f.tip} onChange={e=>setF(p=>({...p,tip:e.target.value}))}/>
+        <div className="m-btns">
+          <button className="m-cancel" onClick={onClose}>CANCELAR</button>
+          <button className="m-save" style={{background:ok?ac:"#1a1a1a",color:ok?"#080808":"#333",cursor:ok?"pointer":"not-allowed"}} onClick={()=>ok&&onSave(f)}>GUARDAR</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
